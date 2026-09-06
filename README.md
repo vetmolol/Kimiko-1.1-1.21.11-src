@@ -1,9 +1,29 @@
-# Kimiko — исходники 1.0.0 / Source code 1.0.0
+# Kimiko — исходники 1.1 / Source code 1.1
+
+> ## 🧩 OwnVersion
+> Ветка `OwnVersion` — моя версия из локальной папки `kimiko_myver`.
+> Основана на `main`, обновлена до **Kimiko 1.1** (228 файлов).
+> Репозиторий: https://github.com/vetmolol/Kimiko-1.1-1.21.11-src
+>
+> ```bash
+> git clone -b OwnVersion https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+> ```
+>
+> ## 🧩 OwnVersion (EN)
+> Branch `OwnVersion` — my own version from local folder `kimiko_myver`.
+> Based on `main`, updated to **Kimiko 1.1** (228 files).
+> Repo: https://github.com/vetmolol/Kimiko-1.1-1.21.11-src
+>
+> ```bash
+> git clone -b OwnVersion https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+> ```
+>
+> ---
 
 Русская версия
 
 ## Описание
-Исходный код модификации **Kimiko 1.0.0** для Minecraft 1.21.11 (Fabric).
+Исходный код модификации **Kimiko 1.1** для Minecraft 1.21.11 (Fabric).
 
 ### 🔗 Ссылки
 - Сайт проекта: https://kimiko.tech/
@@ -22,16 +42,16 @@
 Unix / macOS:
 
 ```bash
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 ./gradlew build
 ```
 
 Windows (PowerShell или cmd.exe):
 
 ```powershell
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 gradlew.bat build
 ```
 
@@ -65,10 +85,10 @@ gradlew.bat build
 
 English version
 
-# Kimiko — source 1.0.0
+# Kimiko — source 1.1
 
 ## Overview
-Source code for the Kimiko mod version 1.0.0 targeting Minecraft 1.21.11 (Fabric).
+Source code for the Kimiko mod version 1.1 targeting Minecraft 1.21.11 (Fabric).
 
 ### Links
 - Project website: https://kimiko.tech/
@@ -87,16 +107,16 @@ Clone the repository and build the project.
 Unix / macOS:
 
 ```bash
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 ./gradlew build
 ```
 
 Windows (PowerShell or cmd.exe):
 
 ```powershell
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 gradlew.bat build
 ```
 

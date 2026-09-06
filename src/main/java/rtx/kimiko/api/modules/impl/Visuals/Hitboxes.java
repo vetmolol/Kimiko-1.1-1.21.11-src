@@ -50,8 +50,15 @@ extends Module {
         this.boxes.clear();
         for (Entity entity : this.mc.world.getEntities()) {
             if (!this.shouldRender(entity) || this.mc.player.squaredDistanceTo(entity) > d) continue;
+            Box currentBox = entity.getBoundingBox();
+            double halfWidth = (currentBox.maxX - currentBox.minX) / 2.0;
+            double height = currentBox.maxY - currentBox.minY;
+            double halfDepth = (currentBox.maxZ - currentBox.minZ) / 2.0;
             vec3d = entity.getLerpedPos(worldRenderEvent.getPartialTicks());
-            this.boxes.add(entity.getBoundingBox().offset(vec3d.subtract(entity.getEntityPos())).expand(0.002));
+            this.boxes.add(new Box(
+                    vec3d.x - halfWidth, vec3d.y, vec3d.z - halfDepth,
+                    vec3d.x + halfWidth, vec3d.y + height, vec3d.z + halfDepth
+            ).expand(0.002));
         }
         if (this.boxes.isEmpty()) {
             return;

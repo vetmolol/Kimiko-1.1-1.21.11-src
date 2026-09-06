@@ -68,6 +68,24 @@ public final class IasService {
         IAS.saveConfig();
     }
 
+    public static void moveUp(Account account) {
+        IasService.ensureInitialized();
+        int index = IASStorage.ACCOUNTS.indexOf(account);
+        if (index > 0) {
+            java.util.Collections.swap(IASStorage.ACCOUNTS, index, index - 1);
+            IAS.saveStorage();
+        }
+    }
+
+    public static void moveDown(Account account) {
+        IasService.ensureInitialized();
+        int index = IASStorage.ACCOUNTS.indexOf(account);
+        if (index >= 0 && index < IASStorage.ACCOUNTS.size() - 1) {
+            java.util.Collections.swap(IASStorage.ACCOUNTS, index, index + 1);
+            IAS.saveStorage();
+        }
+    }
+
     public static void addOffline(String string) {
         IasService.ensureInitialized();
         IASStorage.ACCOUNTS.removeIf(account -> {

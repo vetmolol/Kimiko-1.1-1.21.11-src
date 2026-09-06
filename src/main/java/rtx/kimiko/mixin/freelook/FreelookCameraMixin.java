@@ -38,5 +38,13 @@ public abstract class FreelookCameraMixin {
             this.freelookFirstTime = true;
         }
     }
+
+    @Inject(method="update", at={@At(value="TAIL")}, require = 0)
+    public void freelook_forceRotation(CallbackInfo ci) {
+        if (FreeLookState.active && this.focusedEntity instanceof ClientPlayerEntity) {
+            CameraOverriddenEntity cameraOverriddenEntity = (CameraOverriddenEntity)(Object)this.focusedEntity;
+            this.method_19325(cameraOverriddenEntity.freelook_getCameraYaw(), cameraOverriddenEntity.freelook_getCameraPitch());
+        }
+    }
 }
 

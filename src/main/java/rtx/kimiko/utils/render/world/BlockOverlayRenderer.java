@@ -32,7 +32,7 @@ public final class BlockOverlayRenderer {
         int fill = (colors2 != null && colors2.length > 0) ? colors2[0] : 0x33FFFFFF;
         int outline = (colors1 != null && colors1.length > 0) ? colors1[0] : 0xFFFFFFFF;
 
-        VertexConsumer consumer = consumers.getBuffer(RenderLayers.lightning());
+        VertexConsumer consumer = consumers.getBuffer(RenderLayers.debugFilledBox());
 
         if ((fill >>> 24) > 0) {
             // Bottom (y1)

@@ -16,7 +16,7 @@ public final class WorldShapeRenderer {
             return;
         }
         MatrixStack.Entry entry = matrixStack.peek();
-        VertexConsumer fillConsumer = consumers.getBuffer(RenderLayers.lightning());
+        VertexConsumer fillConsumer = consumers.getBuffer(RenderLayers.debugFilledBox());
 
         for (Box box : boxes) {
             float x1 = (float) (box.minX - cameraPos.x);

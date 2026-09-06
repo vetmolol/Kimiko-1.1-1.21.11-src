@@ -100,7 +100,7 @@ public final class ShulkerPreviewHelper {
             return List.of();
         }
         MutableText mutableText = Text.literal((String)"Shift").setStyle(Style.EMPTY.withColor(Formatting.YELLOW)).append((Text)Text.literal((String)": предпросмотр").setStyle(Style.EMPTY.withColor(Formatting.GRAY)));
-        MutableText mutableText2 = Text.literal((String)"  Ctrl").setStyle(Style.EMPTY.withColor(Formatting.YELLOW)).append((Text)Text.literal((String)": закрепить  ").setStyle(Style.EMPTY.withColor(Formatting.GRAY))).append((Text)Text.literal((String)"Shift+Ctrl").setStyle(Style.EMPTY.withColor(Formatting.YELLOW))).append((Text)Text.literal((String)": инфо о предмете").setStyle(Style.EMPTY.withColor(Formatting.GRAY)));
+        MutableText mutableText2 = Text.literal((String)"  Ctrl").setStyle(Style.EMPTY.withColor(Formatting.YELLOW)).append((Text)Text.literal((String)": закрепить").setStyle(Style.EMPTY.withColor(Formatting.GRAY)));
         return List.of(Text.literal((String)("Содержит: " + ShulkerPreviewHelper.contentStackCount(itemStack) + " предм.")).setStyle(Style.EMPTY.withColor(Formatting.GRAY)), mutableText, mutableText2);
     }
 
