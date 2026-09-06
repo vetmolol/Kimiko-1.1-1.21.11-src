@@ -65,7 +65,7 @@ public final class EventsRenderer {
     private long openMs = System.currentTimeMillis();
     private static final float TAB_BAR_H = 18.0f;
     private static final float BOTTOM_PAD = 18.0f;
-    private EventsRenderer.Tab tab = EventsRenderer.Tab.EVENTS;
+    private EventsRenderer.Tab tab = EventsRenderer.Tab.MINES;
     private final float[] eventsTabRect = new float[4];
     private final float[] minesTabRect = new float[4];
     private final List<EventsRenderer.MineRow> mineRows = new ArrayList<EventsRenderer.MineRow>();
@@ -74,8 +74,8 @@ public final class EventsRenderer {
     private static final float TAB_BTN_RATE = 14.0f;
     private EventsRenderer.Tab pendingTab = null;
     private float tabFade = 1.0f;
-    private float eventsTabT = 1.0f;
-    private float minesTabT = 0.0f;
+    private float eventsTabT = 0.0f;
+    private float minesTabT = 1.0f;
 
     private static float clamp(float f, float f2, float f3) {
         return Math.max(f2, Math.min(f3, f));
@@ -91,6 +91,11 @@ public final class EventsRenderer {
         this.openMs = this.startMs = System.currentTimeMillis();
         this.animEntries.clear();
         this.mineAnims.clear();
+        this.tab = EventsRenderer.Tab.MINES;
+        this.pendingTab = null;
+        this.tabFade = 1.0f;
+        this.eventsTabT = 0.0f;
+        this.minesTabT = 1.0f;
     }
 
     private static String lower(String string) {
@@ -106,6 +111,9 @@ public final class EventsRenderer {
         float f10 = f7;
         float f11 = f9;
         float f12 = (f4 *= this.openFadeAlpha(System.currentTimeMillis())) * EventsRenderer.smooth01(this.tabFade);
+        this.renderTabs(drawContext, f6, f10, f12);
+        f10 += TAB_BAR_H;
+        f11 -= TAB_BAR_H;
         if (this.tab == EventsRenderer.Tab.MINES) {
             this.renderMines(drawContext, f6, f10, f8, f11, f12, f5, f);
         } else {
@@ -237,7 +245,7 @@ public final class EventsRenderer {
     }
 
     public void scroll(double d, float f) {
-        float f2 = Math.max(0.0f, this.contentH - f + 18.0f);
+        float f2 = Math.max(0.0f, this.contentH - (f - TAB_BAR_H) + 18.0f);
         this.scrollTarget = EventsRenderer.clamp(this.scrollTarget - (float)d * 16.0f, 0.0f, f2);
     }
 

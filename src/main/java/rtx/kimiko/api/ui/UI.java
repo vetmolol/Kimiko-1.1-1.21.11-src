@@ -74,8 +74,8 @@ import rtx.kimiko.utils.sounds.Sounds;
 public class UI
 extends BaseScreen
 implements GuiCapture.Source {
-    private static final String[] EVENT_SUBS = new String[]{"Events", "Mines"};
-    private static final String[] EVENT_SUB_ICONS = new String[]{"b", "m"};
+    private static final String[] EVENT_SUBS = new String[]{"Mines"};
+    private static final String[] EVENT_SUB_ICONS = new String[]{"m"};
     public static final UI INSTANCE = new UI();
     public static final float PANEL_W = 430.0f;
     public static final float PANEL_H = 290.0f;
@@ -592,7 +592,7 @@ implements GuiCapture.Source {
         }
         float f = Position.screenWidth() / 2.0f - 215.0f;
         float f2 = Position.screenHeight() / 2.0f - 145.0f;
-        return new GuiShareLocalSnapshot(category == null ? "" : category.name(), uI.eventsSub, uI.eventsRenderer.currentScroll(), uI.moduleList.currentScroll(), (Position.mouseX() - f) / 430.0f, (Position.mouseY() - f2) / 290.0f, uI.settingsPopup.shareModuleName(), uI.settingsPopup.shareScroll(), (uI.settingsPopup.shareX() - f) / 430.0f, (uI.settingsPopup.shareY() - f2) / 290.0f, GuiSharePopupRow.capture(uI.settingsPopup.shareModule(), uI.settingsPopup.widgets()), uI.search.getText(), arrayList, UI.profileRole(), (String)(object == null ? "" : object), GuiShareThemeState.capture(), ThemeManager.current().name(), uI.themesRenderer.currentScroll());
+        return new GuiShareLocalSnapshot(category == null ? "" : category.name(), uI.eventsRenderer.isMines() ? 1 : 0, uI.eventsRenderer.currentScroll(), uI.moduleList.currentScroll(), (Position.mouseX() - f) / 430.0f, (Position.mouseY() - f2) / 290.0f, uI.settingsPopup.shareModuleName(), uI.settingsPopup.shareScroll(), (uI.settingsPopup.shareX() - f) / 430.0f, (uI.settingsPopup.shareY() - f2) / 290.0f, GuiSharePopupRow.capture(uI.settingsPopup.shareModule(), uI.settingsPopup.widgets()), uI.search.getText(), arrayList, UI.profileRole(), (String)(object == null ? "" : object), GuiShareThemeState.capture(), ThemeManager.current().name(), uI.themesRenderer.currentScroll());
     }
 
     public static GuiShareCloseState shareCloseState() {
@@ -921,11 +921,7 @@ implements GuiCapture.Source {
         }
         if (category == Category.EVENTS) {
             this.eventsRenderer.open();
-            if (this.eventsSub == 1) {
-                this.eventsRenderer.showMines();
-            } else {
-                this.eventsRenderer.showEvents();
-            }
+            this.eventsRenderer.showMines();
         }
         if (category == null) {
             this.placeholderAnim.setDirection(Direction.FORWARDS);
@@ -1103,12 +1099,8 @@ implements GuiCapture.Source {
         if (this.targetCategory != Category.EVENTS) {
             this.selectCategory(Category.EVENTS);
         }
-        this.eventsSub = n;
-        if (n == 1) {
-            this.eventsRenderer.showMines();
-        } else {
-            this.eventsRenderer.showEvents();
-        }
+        this.eventsSub = 0;
+        this.eventsRenderer.showMines();
     }
 
     @Override
