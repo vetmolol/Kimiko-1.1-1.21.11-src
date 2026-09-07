@@ -16,8 +16,8 @@ import rtx.kimiko.api.events.funtime.FunTimeMinesSnapshot;
 public final class FunTimeEventsClient {
     public static final FunTimeEventsClient INSTANCE = new FunTimeEventsClient();
     private static final int POLL_SECONDS = 12;
-    private final AtomicReference<FunTimeEventsSnapshot> events = new AtomicReference<FunTimeEventsSnapshot>(FunTimeEventsSnapshot.offline("\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 API HolyWorld"));
-    private final AtomicReference<FunTimeMinesSnapshot> mines = new AtomicReference<FunTimeMinesSnapshot>(FunTimeMinesSnapshot.offline("\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 API HolyWorld"));
+    private final AtomicReference<FunTimeEventsSnapshot> events = new AtomicReference<FunTimeEventsSnapshot>(FunTimeEventsSnapshot.offline("\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 API FunTime"));
+    private final AtomicReference<FunTimeMinesSnapshot> mines = new AtomicReference<FunTimeMinesSnapshot>(FunTimeMinesSnapshot.offline("\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 API FunTime"));
     private ScheduledExecutorService executor;
 
     private FunTimeEventsClient() {

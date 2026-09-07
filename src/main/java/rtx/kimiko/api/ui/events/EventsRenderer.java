@@ -184,11 +184,32 @@ public final class EventsRenderer {
             case "METEOR_RAIN": {
                 return new EventStyle(ICON_METEOR, 100, 100, 110, 50, 50, 60);
             }
-            case "BEACON": {
+            case "BEACON":
+            case "MYST_BEACON": {
                 return new EventStyle(ICON_LIGHTHOUSE, 100, 40, 160, 170, 90, 230);
             }
-            case "VOLCANO": {
+            case "VOLCANO":
+            case "VULKAN": {
                 return new EventStyle(ICON_MOUNTAIN, 200, 50, 30, 240, 140, 40);
+            }
+            case "HELLM": {
+                return new EventStyle(ICON_FLAME, 160, 30, 30, 100, 15, 20);
+            }
+            case "ALTAR":
+            case "ALTARUNDEAD": {
+                return new EventStyle(ICON_ALTAR, 150, 110, 60, 110, 80, 40);
+            }
+            case "EXPRESS": {
+                return new EventStyle(ICON_TREASURE, 180, 160, 60, 140, 120, 40);
+            }
+            case "SANTA": {
+                return new EventStyle(ICON_TREASURE, 200, 40, 40, 150, 25, 25);
+            }
+            case "DEATHCHEST": {
+                return new EventStyle(ICON_TREASURE, 141, 99, 184, 100, 70, 140);
+            }
+            case "GEYSER": {
+                return new EventStyle(ICON_CLOVER, 40, 90, 200, 80, 180, 240);
             }
         }
         String string = EventsRenderer.lower(funTimeEvent.name());

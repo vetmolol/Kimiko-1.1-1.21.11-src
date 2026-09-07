@@ -1,4 +1,5 @@
 package rtx.kimiko.api.events.funtime;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -12,27 +13,78 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import rtx.kimiko.api.events.funtime.FunTimeApiException;
-import rtx.kimiko.api.events.funtime.FunTimeEvent;
-import rtx.kimiko.api.events.funtime.FunTimeMine;
-import rtx.kimiko.utils.net.Endpoints;
 
 public final class FunTimeApi {
     public static final FunTimeApi INSTANCE = new FunTimeApi();
+    private static final String BASE_URL = "https://api.funtime.su/method";
+    private static final int EVENT_BATCH = 30;
+    private static final Map<String, String> EVENT_NAMES = Map.ofEntries(
+        Map.entry("airdrop", "\u0410\u0438\u0440\u0434\u0440\u043e\u043f"),
+        Map.entry("hellm", "\u0427\u0435\u0440\u0435\u043f"),
+        Map.entry("altar", "\u0410\u043b\u0442\u0430\u0440\u044c"),
+        Map.entry("altarundead", "\u0410\u043b\u0442\u0430\u0440\u044c \u041c\u0451\u0440\u0442\u0432\u044b\u0445"),
+        Map.entry("beacon", "\u041c\u0430\u044f\u043a"),
+        Map.entry("myst_beacon", "\u041c\u0438\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u041c\u0430\u044f\u043a"),
+        Map.entry("vulkan", "\u0412\u0443\u043b\u043a\u0430\u043d"),
+        Map.entry("meteor_rain", "\u041c\u0435\u0442\u0435\u043e\u0440\u0438\u0442\u043d\u044b\u0439 \u0434\u043e\u0436\u0434\u044c"),
+        Map.entry("express", "\u041f\u043e\u0441\u044b\u043b\u043a\u0430"),
+        Map.entry("santa", "\u0421\u0430\u043d\u0442\u0430"),
+        Map.entry("deathchest", "\u041a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440"),
+        Map.entry("geyser", "\u0413\u0435\u0439\u0437\u0435\u0440")
+    );
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5L)).build();
-    private volatile String baseUrl = Endpoints.funtime();
     private volatile String token = FunTimeToken.get();
 
     private FunTimeApi() {
     }
 
-    private static JsonObject parse(String string) {
+    public String getToken() {
+        return this.token;
+    }
+
+    public void setToken(String string) {
+        String value = string == null ? "" : string.trim();
+        this.token = value;
+        FunTimeToken.set(value);
+    }
+
+    private String requireToken() throws FunTimeApiException {
+        String current = this.token;
+        if (current == null || current.isBlank()) {
+            throw new FunTimeApiException(401, "no_token", "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 API \u0442\u043e\u043a\u0435\u043d");
+        }
+        return current;
+    }
+
+    private JsonObject get(String url, String token) throws FunTimeApiException {
+        HttpResponse<String> httpResponse;
+        HttpRequest httpRequest = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10L)).header("Accept", "application/json").header("Authorization-Token", token).GET().build();
         try {
-            JsonElement jsonElement = JsonParser.parseString((String)(string == null ? "" : string));
+            httpResponse = this.http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+        }
+        catch (InterruptedException interruptedException) {
+            Thread.currentThread().interrupt();
+            throw new FunTimeApiException(-1, "interrupted", "\u0417\u0430\u043f\u0440\u043e\u0441 \u043f\u0440\u0435\u0440\u0432\u0430\u043d");
+        }
+        catch (IOException iOException) {
+            throw new FunTimeApiException(-1, "network", "\u0421\u0435\u0442\u044c \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430: " + iOException.getClass().getSimpleName());
+        }
+        if (httpResponse.statusCode() == 401 || httpResponse.statusCode() == 403) {
+            throw new FunTimeApiException(httpResponse.statusCode(), "unauthorized", "\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 API \u0442\u043e\u043a\u0435\u043d");
+        }
+        if (httpResponse.statusCode() == 429) {
+            throw new FunTimeApiException(429, "rate", "\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u043d\u043e\u0433\u043e \u0437\u0430\u043f\u0440\u043e\u0441\u043e\u0432");
+        }
+        if (httpResponse.statusCode() != 200) {
+            throw new FunTimeApiException(httpResponse.statusCode(), "http", "HTTP " + httpResponse.statusCode());
+        }
+        try {
+            String body = httpResponse.body() == null ? "" : httpResponse.body();
+            JsonElement jsonElement = JsonParser.parseString(body);
             return jsonElement.isJsonObject() ? jsonElement.getAsJsonObject() : new JsonObject();
         }
         catch (RuntimeException runtimeException) {
-            return new JsonObject();
+            throw new FunTimeApiException(-1, "parse", "\u041e\u0448\u0438\u0431\u043a\u0430 \u0440\u0430\u0437\u0431\u043e\u0440\u0430 \u043e\u0442\u0432\u0435\u0442\u0430");
         }
     }
 
@@ -48,106 +100,107 @@ public final class FunTimeApi {
         return string3.isEmpty() ? string2 : string3;
     }
 
-    private static long number(JsonObject jsonObject, String string, long l) {
-        if (jsonObject == null) {
-            return l;
+    private static long number(JsonObject jsonObject, String string) {
+        try {
+            JsonElement jsonElement = jsonObject == null ? null : jsonObject.get(string);
+            if (jsonElement != null && jsonElement.isJsonPrimitive()) {
+                return jsonElement.getAsLong();
+            }
         }
-        JsonElement jsonElement = jsonObject.get(string);
-        if (jsonElement == null || !jsonElement.isJsonPrimitive() || !jsonElement.getAsJsonPrimitive().isNumber()) {
-            return l;
+        catch (RuntimeException runtimeException) {
+            // empty catch block
         }
-        return jsonElement.getAsLong();
+        return 0L;
     }
 
-    private JsonObject request(String string) throws FunTimeApiException {
-        HttpResponse<String> httpResponse;
-        String string2 = this.baseUrl + string;
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(string2)).timeout(Duration.ofSeconds(10L)).header("Accept", "application/json");
-        String currentToken = this.token;
-        if (currentToken != null && !currentToken.isBlank()) {
-            builder.header("Authorization-Token", currentToken);
+    public List<String> servers() throws FunTimeApiException {
+        String current = this.requireToken();
+        JsonObject jsonObject = this.get(BASE_URL + "/servers-info", current);
+        ArrayList<String> arrayList = new ArrayList<String>();
+        JsonElement response = jsonObject.get("response");
+        if (response == null || !response.isJsonArray()) {
+            return arrayList;
         }
-        HttpRequest httpRequest = builder.GET().build();
-        try {
-            httpResponse = this.http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+        for (JsonElement jsonElement : response.getAsJsonArray()) {
+            if (!jsonElement.isJsonPrimitive()) continue;
+            arrayList.add(jsonElement.getAsString());
         }
-        catch (InterruptedException interruptedException) {
-            Thread.currentThread().interrupt();
-            throw new FunTimeApiException(-1, "interrupted", "\u0417\u0430\u043f\u0440\u043e\u0441 \u043f\u0440\u0435\u0440\u0432\u0430\u043d");
-        }
-        catch (IOException iOException) {
-            throw new FunTimeApiException(-1, "network", "\u0421\u0435\u0442\u044c \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430: " + iOException.getClass().getSimpleName());
-        }
-        JsonObject jsonObject = FunTimeApi.parse(httpResponse.body());
-        if (httpResponse.statusCode() == 200) {
-            return jsonObject;
-        }
-        throw new FunTimeApiException(httpResponse.statusCode(), "http", "HTTP " + httpResponse.statusCode());
+        return arrayList;
     }
 
     public List<FunTimeEvent> events() throws FunTimeApiException {
-        JsonObject jsonObject = FunTimeApi.servers(this.request("events"));
+        String current = this.requireToken();
+        List<String> servers = this.servers();
         ArrayList<FunTimeEvent> arrayList = new ArrayList<FunTimeEvent>();
-        for (Map.Entry entry : jsonObject.entrySet()) {
-            int n = FunTimeApi.anarchyOf((String)entry.getKey());
-            if (!((JsonElement)entry.getValue()).isJsonArray()) continue;
-            for (JsonElement jsonElement : ((JsonElement)entry.getValue()).getAsJsonArray()) {
-                if (!jsonElement.isJsonObject()) continue;
-                JsonObject jsonObject2 = jsonElement.getAsJsonObject();
-                arrayList.add(new FunTimeEvent(FunTimeApi.string(jsonObject2, "name", "\u0421\u043e\u0431\u044b\u0442\u0438\u0435"), n, 0, FunTimeApi.string(jsonObject2, "id", ""), FunTimeApi.string(jsonObject2, "rarity", "")));
+        for (int i = 0; i < servers.size(); i += EVENT_BATCH) {
+            List<String> batch = servers.subList(i, Math.min(i + EVENT_BATCH, servers.size()));
+            JsonObject jsonObject = this.get(BASE_URL + "/events-info?event-type=all&server-type=" + String.join(",", batch), current);
+            JsonElement response = jsonObject.get("response");
+            if (response == null || !response.isJsonArray()) continue;
+            for (JsonElement item : response.getAsJsonArray()) {
+                if (!item.isJsonObject()) continue;
+                JsonObject serverObject = item.getAsJsonObject();
+                String server = FunTimeApi.string(serverObject, "server", "");
+                JsonElement events = serverObject.get("events");
+                if (events == null || !events.isJsonArray()) continue;
+                for (JsonElement eventElement : events.getAsJsonArray()) {
+                    if (!eventElement.isJsonObject()) continue;
+                    JsonObject eventObject = eventElement.getAsJsonObject();
+                    String eventType = FunTimeApi.string(eventObject, "event-type", "");
+                    String id = FunTimeApi.string(eventObject, "id", "");
+                    if ("system".equals(eventType) && id.isEmpty()) continue;
+                    String actual = id.isEmpty() ? eventType : id;
+                    if (actual.isEmpty()) continue;
+                    String phase = FunTimeApi.string(eventObject, "phase", "");
+                    if ("CLOSED".equalsIgnoreCase(phase)) continue;
+                    long timeLeft = Math.max(0L, FunTimeApi.number(eventObject, "time-seconds-left"));
+                    int anarchy = FunTimeApi.anarchyOf(server);
+                    arrayList.add(new FunTimeEvent(FunTimeApi.displayName(actual), anarchy, (int)Math.min(timeLeft, Integer.MAX_VALUE), actual, ""));
+                }
             }
         }
         return arrayList;
-    }
-
-    private static JsonObject servers(JsonObject jsonObject) {
-        JsonObject jsonObject2 = jsonObject.getAsJsonObject("servers");
-        return jsonObject2 == null ? new JsonObject() : jsonObject2;
     }
 
     public List<FunTimeMine> mines() throws FunTimeApiException {
-        JsonObject jsonObject = FunTimeApi.servers(this.request("mines"));
+        String current = this.requireToken();
+        JsonObject jsonObject = this.get(BASE_URL + "/mines-info?server-types=all", current);
         ArrayList<FunTimeMine> arrayList = new ArrayList<FunTimeMine>();
-        for (Map.Entry entry : jsonObject.entrySet()) {
-            String string = (String)entry.getKey();
-            if (!((JsonElement)entry.getValue()).isJsonArray()) continue;
-            for (JsonElement jsonElement : ((JsonElement)entry.getValue()).getAsJsonArray()) {
-                if (!jsonElement.isJsonObject()) continue;
-                JsonObject jsonObject2 = jsonElement.getAsJsonObject();
-                arrayList.add(new FunTimeMine(string, FunTimeApi.serverLabel(string), FunTimeApi.string(jsonObject2, "name", ""), FunTimeApi.string(jsonObject2, "rarity", ""), "", FunTimeApi.number(jsonObject2, "refillAt", 0L)));
+        JsonElement servers = jsonObject.get("servers");
+        if (servers == null || !servers.isJsonObject()) {
+            return arrayList;
+        }
+        long now = System.currentTimeMillis();
+        for (Map.Entry<String, JsonElement> entry : servers.getAsJsonObject().entrySet()) {
+            if (!entry.getValue().isJsonArray()) continue;
+            for (JsonElement mineElement : entry.getValue().getAsJsonArray()) {
+                if (!mineElement.isJsonObject()) continue;
+                JsonObject mineObject = mineElement.getAsJsonObject();
+                long reset = Math.max(0L, FunTimeApi.number(mineObject, "reset-seconds-left"));
+                arrayList.add(new FunTimeMine(entry.getKey(), FunTimeApi.string(mineObject, "server-ru-name", ""), FunTimeApi.string(mineObject, "mine-name", ""), FunTimeApi.string(mineObject, "mine-rarity", ""), FunTimeApi.string(mineObject, "next-mine-rarity", ""), reset > 0L ? now + reset * 1000L : 0L));
             }
         }
         return arrayList;
     }
 
-    private static String serverLabel(String string) {
-        if (string == null || string.isBlank()) {
-            return "";
+    public static String displayName(String eventId) {
+        if (eventId == null || eventId.isBlank()) {
+            return "\u0421\u043e\u0431\u044b\u0442\u0438\u0435";
         }
-        int n = FunTimeApi.anarchyOf(string);
-        if (n <= 0) {
-            return string;
+        String known = EVENT_NAMES.get(eventId.toLowerCase(Locale.ROOT));
+        if (known != null) {
+            return known;
         }
-        String string2 = string.toUpperCase(Locale.ROOT);
-        String string3 = string2.contains("LITE") ? "\u041b\u0430\u0439\u0442-\u0410\u043d\u0430\u0440\u0445\u0438\u044f" : "\u0410\u043d\u0430\u0440\u0445\u0438\u044f";
-        String string4 = string2.contains("NEW") ? " (1.21)" : "";
-        return string3 + " " + n + string4;
-    }
-
-    public void setBaseUrl(String string) {
-        if (string != null && !string.isBlank()) {
-            this.baseUrl = string.endsWith("/") ? string.trim() : string.trim() + "/";
+        String[] parts = eventId.split("[_\\-\\s]+");
+        StringBuilder builder = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty()) continue;
+            if (builder.length() > 0) {
+                builder.append(' ');
+            }
+            builder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
         }
-    }
-
-    public String getToken() {
-        return this.token;
-    }
-
-    public void setToken(String string) {
-        String value = string == null ? "" : string.trim();
-        this.token = value;
-        FunTimeToken.set(value);
+        return builder.length() == 0 ? "\u0421\u043e\u0431\u044b\u0442\u0438\u0435" : builder.toString();
     }
 
     private static int anarchyOf(String string) {
@@ -168,4 +221,3 @@ public final class FunTimeApi {
         }
     }
 }
-
