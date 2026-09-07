@@ -110,6 +110,7 @@ public final class EventsRenderer {
         this.eventsTabT = 0.0f;
         this.minesTabT = 1.0f;
         this.showMaskedToken();
+        FunTimeEventsClient.INSTANCE.refreshNow();
     }
 
     private static String lower(String string) {
@@ -605,16 +606,16 @@ public final class EventsRenderer {
     public static int[] rarityColor(String string) {
         String string2;
         String string3 = string2 = string == null ? "" : string.toLowerCase(Locale.ROOT);
-        if (string2.contains("\u043c\u0438\u0444\u0438\u0447\u0435\u0441\u043a")) {
+        if ((string2.contains("\u043c\u0438\u0444\u0438\u0447\u0435\u0441\u043a") || string2.contains("mythical"))) {
             return new int[]{170, 90, 230};
         }
-        if (string2.contains("\u043b\u0435\u0433\u0435\u043d\u0434\u0430\u0440\u043d")) {
+        if ((string2.contains("\u043b\u0435\u0433\u0435\u043d\u0434\u0430\u0440\u043d") || string2.contains("legendary"))) {
             return new int[]{235, 190, 70};
         }
-        if (string2.contains("\u044d\u043f\u0438\u0447\u0435\u0441\u043a")) {
+        if ((string2.contains("\u044d\u043f\u0438\u0447\u0435\u0441\u043a") || string2.contains("epic"))) {
             return new int[]{150, 90, 220};
         }
-        if (string2.contains("\u0440\u0435\u0434\u043a")) {
+        if ((string2.contains("\u0440\u0435\u0434\u043a") || string2.contains("rare"))) {
             return new int[]{70, 130, 235};
         }
         return new int[]{150, 150, 165};
@@ -720,7 +721,8 @@ public final class EventsRenderer {
         String string = "/an" + funTimeEvent.anarchy();
         float f10 = Fonts.MONTSERRAT_SEMIBOLD.width(string, 5.0f);
         Fonts.MONTSERRAT_SEMIBOLD.draw(string, f + f3 - f10 - 6.0f, f2 + 6.0f, 5.0f, ClientAccent.accentBright(200.0f * f4));
-        String string2 = "\u0418\u0434\u0451\u0442";
+        int remain = animEntry == null ? FunTimeEventsClient.INSTANCE.remainingSeconds(funTimeEvent) : EventsRenderer.displayRemaining(animEntry);
+        String string2 = remain > 0 ? EventsRenderer.formatTime(remain) : "\u0418\u0434\u0451\u0442";
         float f11 = Fonts.MONTSERRAT_MEDIUM.width(string2, 5.0f);
         Fonts.MONTSERRAT_MEDIUM.draw(string2, f + f3 - f11 - 6.0f, f2 + 17.0f, 5.0f, EventsRenderer.rgba(255, 255, 255, 120.0f * f4));
         String string3 = EventsRenderer.eventRarityLabel(funTimeEvent.rarity());
@@ -921,7 +923,7 @@ public final class EventsRenderer {
         AnimEntry(FunTimeEvent funTimeEvent, String string) {
             this.event = funTimeEvent;
             this.section = string;
-            this.anim = (Decelerate)new Decelerate().setMs(31595).setValue(1.0);
+            this.anim = (Decelerate)new Decelerate().setMs(280).setValue(1.0);
             this.anim.setDirection(Direction.FORWARDS);
             this.lastRemaining = FunTimeEventsClient.INSTANCE.remainingSeconds(funTimeEvent);
             this.lastSeenMs = System.currentTimeMillis();
@@ -1286,7 +1288,7 @@ public final class EventsRenderer {
     
         MineAnim(FunTimeMine funTimeMine) {
             this.mine = funTimeMine;
-            this.anim = (Decelerate)new Decelerate().setMs(31595).setValue(1.0);
+            this.anim = (Decelerate)new Decelerate().setMs(280).setValue(1.0);
             this.anim.setDirection(Direction.FORWARDS);
             this.lastRemaining = FunTimeEventsClient.INSTANCE.remainingSeconds(funTimeMine);
             this.lastSeenMs = System.currentTimeMillis();

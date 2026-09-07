@@ -155,7 +155,7 @@ public final class FunTimeApi {
                     if ("CLOSED".equalsIgnoreCase(phase)) continue;
                     long timeLeft = Math.max(0L, FunTimeApi.number(eventObject, "time-seconds-left"));
                     int anarchy = FunTimeApi.anarchyOf(server);
-                    arrayList.add(new FunTimeEvent(FunTimeApi.displayName(actual), anarchy, (int)Math.min(timeLeft, Integer.MAX_VALUE), actual, ""));
+                    arrayList.add(new FunTimeEvent(FunTimeApi.displayName(actual), anarchy, (int)Math.min(timeLeft, Integer.MAX_VALUE), actual, "", phase));
                 }
             }
         }

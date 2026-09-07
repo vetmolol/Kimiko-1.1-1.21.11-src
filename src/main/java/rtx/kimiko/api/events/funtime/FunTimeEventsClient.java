@@ -53,7 +53,8 @@ public final class FunTimeEventsClient {
             List<FunTimeEvent> list = FunTimeApi.INSTANCE.events();
             list.sort(Comparator.comparingInt((FunTimeEvent funTimeEvent) -> -FunTimeEventsClient.rarityWeight(funTimeEvent.rarity())).thenComparingInt(FunTimeEvent::anarchy));
             this.events.set(new FunTimeEventsSnapshot(List.copyOf(list), List.of(), l, true, ""));
-            List<FunTimeMine> list2 = FunTimeApi.INSTANCE.mines().stream().filter(funTimeMine -> FunTimeEventsClient.isNotableRarity(funTimeMine.rarity())).toList();
+            List<FunTimeMine> list2 = FunTimeApi.INSTANCE.mines();
+            list2.sort(Comparator.comparingLong(FunTimeMine::refillAtMs).thenComparing(FunTimeMine::serverId));
             this.mines.set(new FunTimeMinesSnapshot(list2, l, true, ""));
         }
         catch (FunTimeApiException funTimeApiException) {
@@ -81,13 +82,6 @@ public final class FunTimeEventsClient {
         }
     }
 
-    private static boolean isNotableRarity(String string) {
-        if (string == null) {
-            return false;
-        }
-        String string2 = string.toLowerCase(Locale.ROOT);
-        return string2.contains("\u043b\u0435\u0433\u0435\u043d\u0434\u0430\u0440\u043d") || string2.contains("\u043c\u0438\u0444\u0438\u0447\u0435\u0441\u043a") || string2.contains("\u044d\u043f\u0438\u0447\u0435\u0441\u043a") || string2.contains("\u0440\u0435\u0434\u043a");
-    }
 
     public long remainingSeconds(FunTimeMine funTimeMine) {
         if (funTimeMine.refillAtMs() <= 0L) {
@@ -97,7 +91,10 @@ public final class FunTimeEventsClient {
     }
 
     public int remainingSeconds(FunTimeEvent funTimeEvent) {
-        return 0;
+        if (funTimeEvent == null) {
+            return 0;
+        }
+        return Math.max(0, funTimeEvent.seconds());
     }
 
     private static int rarityWeight(String string) {
