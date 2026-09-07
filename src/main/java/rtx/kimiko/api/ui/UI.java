@@ -320,6 +320,9 @@ implements GuiCapture.Source {
             if (!(setting2 instanceof TextSetting) || !((TextSetting)(setting = (TextSetting)setting2)).isFocused() || !((TextSetting)setting).typeKey(input.key())) continue;
             return true;
         }
+        if (this.contentCategory == Category.EVENTS && this.eventsRenderer.tokenKeyPressed(input)) {
+            return true;
+        }
         if (input.key() == 256 && this.settingsPopup.hasOpenOverlay()) {
             this.settingsPopup.closeOverlays();
             return true;
@@ -534,6 +537,7 @@ implements GuiCapture.Source {
         }
         this.moduleList.scrollbarRelease();
         this.eventsRenderer.scrollbarRelease();
+        this.eventsRenderer.tokenMouseReleased(click.button());
         this.search.mouseReleased(click.button());
         return super.mouseReleased(click);
     }
@@ -543,6 +547,9 @@ implements GuiCapture.Source {
             return true;
         }
         if (this.bindPopup.isOpen()) {
+            return true;
+        }
+        if (this.contentCategory == Category.EVENTS && this.eventsRenderer.tokenCharTyped(input)) {
             return true;
         }
         for (Setting setting : this.settingsPopup.widgets()) {
@@ -607,6 +614,7 @@ implements GuiCapture.Source {
         this.settingsPopup.releaseDrags();
         this.moduleList.scrollbarRelease();
         this.eventsRenderer.scrollbarRelease();
+        this.eventsRenderer.onClose();
     }
 
     public static float guiCaptureScale() {

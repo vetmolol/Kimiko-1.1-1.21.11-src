@@ -21,6 +21,7 @@ public final class FunTimeApi {
     public static final FunTimeApi INSTANCE = new FunTimeApi();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5L)).build();
     private volatile String baseUrl = Endpoints.funtime();
+    private volatile String token = FunTimeToken.get();
 
     private FunTimeApi() {
     }
@@ -61,7 +62,12 @@ public final class FunTimeApi {
     private JsonObject request(String string) throws FunTimeApiException {
         HttpResponse<String> httpResponse;
         String string2 = this.baseUrl + string;
-        HttpRequest httpRequest = HttpRequest.newBuilder(URI.create(string2)).timeout(Duration.ofSeconds(10L)).header("Accept", "application/json").GET().build();
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(string2)).timeout(Duration.ofSeconds(10L)).header("Accept", "application/json");
+        String currentToken = this.token;
+        if (currentToken != null && !currentToken.isBlank()) {
+            builder.header("Authorization-Token", currentToken);
+        }
+        HttpRequest httpRequest = builder.GET().build();
         try {
             httpResponse = this.http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
         }
@@ -132,6 +138,16 @@ public final class FunTimeApi {
         if (string != null && !string.isBlank()) {
             this.baseUrl = string.endsWith("/") ? string.trim() : string.trim() + "/";
         }
+    }
+
+    public String getToken() {
+        return this.token;
+    }
+
+    public void setToken(String string) {
+        String value = string == null ? "" : string.trim();
+        this.token = value;
+        FunTimeToken.set(value);
     }
 
     private static int anarchyOf(String string) {

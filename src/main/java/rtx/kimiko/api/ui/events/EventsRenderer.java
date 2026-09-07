@@ -10,12 +10,18 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
+import rtx.kimiko.api.drags.Position;
+import rtx.kimiko.api.events.funtime.FunTimeApi;
+import rtx.kimiko.api.events.funtime.FunTimeToken;
 import rtx.kimiko.api.events.funtime.FunTimeEvent;
 import rtx.kimiko.api.events.funtime.FunTimeEventsClient;
 import rtx.kimiko.api.events.funtime.FunTimeEventsSnapshot;
 import rtx.kimiko.api.events.funtime.FunTimeMine;
 import rtx.kimiko.api.events.funtime.FunTimeMinesSnapshot;
 import rtx.kimiko.api.ui.ScrollBar;
+import rtx.kimiko.api.ui.module.SearchField;
 import rtx.kimiko.api.ui.settings.RenderHelper;
 import rtx.kimiko.api.ui.theme.AccentGradient;
 import rtx.kimiko.api.ui.theme.ClientAccent;
@@ -65,6 +71,9 @@ public final class EventsRenderer {
     private long openMs = System.currentTimeMillis();
     private static final float TAB_BAR_H = 18.0f;
     private static final float BOTTOM_PAD = 18.0f;
+    private static final float TOKEN_ROW_H = 14.0f;
+    private static final float TOKEN_GAP = 4.0f;
+    private static final float REFRESH_W = 44.0f;
     private EventsRenderer.Tab tab = EventsRenderer.Tab.MINES;
     private final float[] eventsTabRect = new float[4];
     private final float[] minesTabRect = new float[4];
@@ -76,6 +85,10 @@ public final class EventsRenderer {
     private float tabFade = 1.0f;
     private float eventsTabT = 0.0f;
     private float minesTabT = 1.0f;
+    private final SearchField tokenField = new SearchField().placeholder("API Token...").icon("");
+    private boolean tokenMasked = true;
+    private final float[] tokenRect = new float[4];
+    private final float[] refreshRect = new float[4];
 
     private static float clamp(float f, float f2, float f3) {
         return Math.max(f2, Math.min(f3, f));
@@ -96,6 +109,7 @@ public final class EventsRenderer {
         this.tabFade = 1.0f;
         this.eventsTabT = 0.0f;
         this.minesTabT = 1.0f;
+        this.showMaskedToken();
     }
 
     private static String lower(String string) {
@@ -111,6 +125,9 @@ public final class EventsRenderer {
         float f10 = f7;
         float f11 = f9;
         float f12 = (f4 *= this.openFadeAlpha(System.currentTimeMillis())) * EventsRenderer.smooth01(this.tabFade);
+        this.renderTokenRow(drawContext, f6, f10, f8, f12, f5);
+        f10 += TOKEN_ROW_H + TOKEN_GAP;
+        f11 -= TOKEN_ROW_H + TOKEN_GAP;
         this.renderTabs(drawContext, f6, f10, f12);
         f10 += TAB_BAR_H;
         f11 -= TAB_BAR_H;
@@ -212,6 +229,20 @@ public final class EventsRenderer {
     }
 
     public boolean click(float f, float f2) {
+        if (EventsRenderer.hit(this.refreshRect, f, f2)) {
+            this.commitToken();
+            FunTimeEventsClient.INSTANCE.refreshNow();
+            return true;
+        }
+        if (EventsRenderer.hit(this.tokenRect, f, f2)) {
+            if (this.tokenMasked) {
+                this.tokenField.setText(FunTimeToken.get());
+                this.tokenMasked = false;
+            }
+            this.tokenField.focus();
+            return true;
+        }
+        this.commitToken();
         if (EventsRenderer.hit(this.eventsTabRect, f, f2)) {
             this.setTab(EventsRenderer.Tab.EVENTS);
             return true;
@@ -244,8 +275,72 @@ public final class EventsRenderer {
         this.setTab(EventsRenderer.Tab.EVENTS);
     }
 
+    public boolean tokenKeyPressed(KeyInput input) {
+        if (!this.tokenField.isTyping()) {
+            return false;
+        }
+        if (input.key() == 256) {
+            this.commitToken();
+            return true;
+        }
+        boolean handled = this.tokenField.keyPressed(input);
+        if (!this.tokenField.isTyping()) {
+            this.commitToken();
+        }
+        return handled;
+    }
+
+    public boolean tokenCharTyped(CharInput input) {
+        return this.tokenField.charTyped(input);
+    }
+
+    public void tokenMouseReleased(int button) {
+        this.tokenField.mouseReleased(button);
+    }
+
+    public void onClose() {
+        this.commitToken();
+    }
+
+    private void renderTokenRow(DrawContext drawContext, float x, float y, float w, float alpha, float dt) {
+        float fieldW = w - REFRESH_W - TOKEN_GAP;
+        this.tokenRect[0] = x;
+        this.tokenRect[1] = y;
+        this.tokenRect[2] = fieldW;
+        this.tokenRect[3] = TOKEN_ROW_H;
+        this.tokenField.render(drawContext, x, y, fieldW, TOKEN_ROW_H, alpha, Position.mouseX(), Position.mouseY(), dt);
+        float bx = x + fieldW + TOKEN_GAP;
+        this.refreshRect[0] = bx;
+        this.refreshRect[1] = y;
+        this.refreshRect[2] = REFRESH_W;
+        this.refreshRect[3] = TOKEN_ROW_H;
+        boolean hovered = Position.mouseX() >= bx && Position.mouseX() <= bx + REFRESH_W && Position.mouseY() >= y && Position.mouseY() <= y + TOKEN_ROW_H;
+        Render2D.rect(bx, y, REFRESH_W, TOKEN_ROW_H, 4.0f, EventsRenderer.rgba(255, 255, 255, (hovered ? 26.0f : 14.0f) * alpha));
+        String label = "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c";
+        float fs = 5.5f;
+        float tw = Fonts.MONTSERRAT_SEMIBOLD.width(label, fs);
+        Fonts.MONTSERRAT_SEMIBOLD.draw(label, bx + (REFRESH_W - tw) * 0.5f, y + TOKEN_ROW_H * 0.5f - fs * 0.5f, fs, EventsRenderer.rgba(255, 255, 255, (hovered ? 235.0f : 160.0f) * alpha));
+    }
+
+    private void showMaskedToken() {
+        String token = FunTimeToken.get();
+        this.tokenField.setText(token.isEmpty() ? "" : "\u2022".repeat(token.length()));
+        this.tokenField.blur();
+        this.tokenMasked = true;
+    }
+
+    private void commitToken() {
+        String value = this.tokenMasked ? FunTimeToken.get() : this.tokenField.getText().trim();
+        this.tokenField.blur();
+        if (!value.equals(FunTimeToken.get())) {
+            FunTimeApi.INSTANCE.setToken(value);
+            FunTimeEventsClient.INSTANCE.refreshNow();
+        }
+        this.showMaskedToken();
+    }
+
     public void scroll(double d, float f) {
-        float f2 = Math.max(0.0f, this.contentH - (f - TAB_BAR_H) + 18.0f);
+        float f2 = Math.max(0.0f, this.contentH - (f - TOKEN_ROW_H - TOKEN_GAP - TAB_BAR_H) + 18.0f);
         this.scrollTarget = EventsRenderer.clamp(this.scrollTarget - (float)d * 16.0f, 0.0f, f2);
     }
 

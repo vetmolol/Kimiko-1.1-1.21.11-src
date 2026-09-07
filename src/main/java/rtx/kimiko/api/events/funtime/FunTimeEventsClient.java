@@ -68,6 +68,19 @@ public final class FunTimeEventsClient {
         return this.mines.get();
     }
 
+    public void refreshNow() {
+        ScheduledExecutorService executor = this.executor;
+        if (executor == null) {
+            return;
+        }
+        try {
+            executor.execute(this::refresh);
+        }
+        catch (Exception exception) {
+            // empty catch block
+        }
+    }
+
     private static boolean isNotableRarity(String string) {
         if (string == null) {
             return false;
