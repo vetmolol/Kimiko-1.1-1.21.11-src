@@ -22,16 +22,16 @@
 Unix / macOS:
 
 ```bash
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 ./gradlew build
 ```
 
 Windows (PowerShell или cmd.exe):
 
 ```powershell
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 gradlew.bat build
 ```
 
@@ -87,16 +87,16 @@ Clone the repository and build the project.
 Unix / macOS:
 
 ```bash
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 ./gradlew build
 ```
 
 Windows (PowerShell or cmd.exe):
 
 ```powershell
-git clone https://github.com/vetmolol/Kimiko-1.0.0-1.21.11-src.git
-cd Kimiko-1.0.0-1.21.11-src
+git clone https://github.com/vetmolol/Kimiko-1.1-1.21.11-src.git
+cd Kimiko-1.1-1.21.11-src
 gradlew.bat build
 ```
 
